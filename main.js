@@ -2,7 +2,8 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Tray, Menu, Notification, na
 const fs = require('fs'), path = require('path');
 
 app.setAppUserModelId('com.mentalnote.app');
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+// Already running (often in the tray): leave at once. app.quit() would keep starting up and fight over the GPU cache.
+if (!app.requestSingleInstanceLock()) app.exit(0);
 
 // Everything lives in Documents\Mental Note
 const DIR = path.join(app.getPath('documents'), 'Mental Note');
@@ -51,6 +52,9 @@ function createWindow() {
     saveBounds();
     if (!quitting && keepTray) { e.preventDefault(); win.hide(); }
   });
+  // Stop drawing while hidden or minimized; reminders and music keep running
+  for (const [ev, on] of [['hide', false], ['minimize', false], ['show', true], ['restore', true]])
+    win.on(ev, () => win.webContents.send('visible', on));
   win.on('closed', () => app.quit());
 }
 

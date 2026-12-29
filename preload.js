@@ -10,5 +10,6 @@ contextBridge.exposeInMainWorld('api', {
   close: () => r.send('close'),
   notify: (t, b) => r.send('notify', t, b),
   bg: o => r.send('bg', o),
+  onVisible: f => r.on('visible', (e, on) => f(on)),
   openFolder: () => r.send('open-folder')
 });
